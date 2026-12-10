@@ -17,7 +17,7 @@ from papers_pipeline.convert import (
     DownloadingMaterializer,
     requeue_outdated_conversions,
 )
-from papers_pipeline.errors import ConfigError, InfrastructureError
+from papers_pipeline.errors import ConfigError, InfrastructureError, PipelineError
 from papers_pipeline.formatting import format_changed, shard_paths
 from papers_pipeline.front_matter import write_front_matter
 from papers_pipeline.inventory import read_inventory
@@ -27,6 +27,7 @@ from papers_pipeline.pipeline import (
     Dependencies,
     PipelinePaths,
     has_more_work,
+    remove_papers,
     run_nightly,
 )
 from papers_pipeline.state import load_state
@@ -53,6 +54,8 @@ def app(
     format_corpus.add_argument("--shard-count", type=int, required=True)
     subparsers.add_parser("front-matter")
     subparsers.add_parser("requeue-outdated")
+    remove = subparsers.add_parser("remove")
+    remove.add_argument("identifiers", nargs="+")
 
     args = parser.parse_args(list(argv) if argv is not None else None)
     if args.command == "validate":
@@ -134,6 +137,14 @@ def app(
             root, read_inventory(root / "papers.csv")
         )
         print(f"requeued for conversion: {len(removed)} papers")
+    elif args.command == "remove":
+        try:
+            changed = remove_papers(Path.cwd(), args.identifiers)
+        except PipelineError as error:
+            print(f"error: {error}", file=sys.stderr)
+            return 2
+        asyncio.run(format_changed(changed, CommandRunner()))
+        print(f"removed: {len(set(args.identifiers))} papers")
     return 0
 
 
