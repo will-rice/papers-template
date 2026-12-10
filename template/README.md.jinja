@@ -60,8 +60,11 @@ Semantic Scholar reads its API key from `SEMANTIC_SCHOLAR_API_KEY` when
 with `secret_env: null` it runs unauthenticated at a shared, low rate limit.
 Other adapters use `secret_env: null`.
 
-Each arXiv run also sweeps papers updated inside its window, so a paper announced
-late, or one that gains a topic term in a later version, is still found. For
+Each arXiv run also sweeps papers updated inside its window, so a paper revised
+after its first version left the window, or one that gains a topic term in a
+later version, is still found. A single-version paper is found only while its
+submission date is inside the window; add one found later with
+`papers-pipeline add` (see [Run locally](#run-locally)). For
 Hugging Face, `max_pages` counts days, each read whole, because a day's list is
 ranked by live upvotes and a position in it does not survive between runs.
 
@@ -120,7 +123,17 @@ uv run papers-pipeline validate --config papers.yml
 uv run papers-pipeline nightly --config papers.yml
 uv run papers-pipeline format-corpus --shard-index 0 --shard-count 8
 uv run papers-pipeline front-matter
+uv run papers-pipeline add 2610.35144 --config papers.yml
 ```
+
+`papers-pipeline add <arxiv-id>...` adds specific arXiv papers whatever their
+dates, for example one the topic gate rejected before a change to `papers.yml`
+and that has since left the lookback window. It fetches the latest version of
+each ID from the arXiv API, applies the configured topic gate, merges accepted
+papers into `papers.csv` as the nightly run does, and rewrites the README and
+title indexes. It prints each ID arXiv does not know and each paper the gate
+rejects, adds neither, and then exits with status 1. Commit the result; the next
+nightly run converts the new papers.
 
 All tests use checked-in fixtures and run without source APIs or converter
 tools:
