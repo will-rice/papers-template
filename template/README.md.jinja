@@ -46,6 +46,17 @@ appear as `<!-- formula-not-decoded -->`. Run
 `papers-pipeline requeue-outdated` to delete conversions made before figures
 and equations were handled this way; the next nightly runs reconvert them.
 
+To drop papers from the corpus, run
+`uv run papers-pipeline remove <identifier>...` with identifiers from
+`papers.csv`, then commit the result. It removes each row and deletes the
+paper's markdown, figures and `.fixme.txt` marker, along with any copy
+converted under its versionless arXiv identifier (unless that identifier is
+still a row of `papers.csv`), forgets its conversion
+failures, and regenerates and formats the indexes. An identifier missing from
+`papers.csv` is an error, and nothing changes. Once committed, a dropped arXiv
+paper is removed from the alphaXiv folder by the next sync, which reads removed
+rows from the history of `papers.csv`.
+
 ## Configuration
 
 `papers.yml` defines repository identity, enabled adapters, topic gates, fetch
