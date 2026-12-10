@@ -50,7 +50,8 @@ To drop papers from the corpus, run
 `uv run papers-pipeline remove <identifier>...` with identifiers from
 `papers.csv`, then commit the result. It removes each row and deletes the
 paper's markdown, figures and `.fixme.txt` marker, along with any copy
-converted under its versionless arXiv identifier, forgets its conversion
+converted under its versionless arXiv identifier (unless that identifier is
+still a row of `papers.csv`), forgets its conversion
 failures, and regenerates and formats the indexes. An identifier missing from
 `papers.csv` is an error, and nothing changes. Once committed, a dropped arXiv
 paper is removed from the alphaXiv folder by the next sync, which reads removed

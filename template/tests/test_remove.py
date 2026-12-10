@@ -108,6 +108,32 @@ def test_remove_deletes_the_papers_files_and_their_older_copies(
     ]
 
 
+def test_remove_keeps_files_of_a_remaining_row_at_the_versionless_identifier(
+    tmp_path: Path,
+) -> None:
+    """A versionless copy that is a row of its own stays with that row."""
+    write_corpus(tmp_path)
+    write_inventory(tmp_path / "papers.csv", [KEPT, DROPPED, OLDER_COPY])
+    marker = expected_markdown(tmp_path, OLDER_COPY).with_suffix(".fixme.txt")
+    marker.write_text("blocked\n", encoding="utf-8")
+    attempts = [FailureAttempt(occurred_at=NOW, error="timeout")]
+    save_state(
+        tmp_path / ".papers-state.yml",
+        PipelineState(failures={OLDER_COPY.identifier: attempts}),
+    )
+
+    remove_papers(tmp_path, [DROPPED.identifier])
+
+    assert read_inventory(tmp_path / "papers.csv") == [OLDER_COPY, KEPT]
+    assert not expected_markdown(tmp_path, DROPPED).exists()
+    assert expected_markdown(tmp_path, OLDER_COPY).exists()
+    assert marker.exists()
+    assert (expected_figures(tmp_path, OLDER_COPY) / "figure-1.webp").exists()
+    assert set(load_state(tmp_path / ".papers-state.yml").failures) == {
+        OLDER_COPY.identifier
+    }
+
+
 def test_remove_with_an_unknown_identifier_changes_nothing(tmp_path: Path) -> None:
     """One unknown identifier stops the removal before any file changes."""
     write_corpus(tmp_path)

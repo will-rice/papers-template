@@ -350,7 +350,8 @@ def remove_papers(root: Path, identifiers: Sequence[str]) -> list[Path]:
 
     Each paper loses its row, markdown, figures, fixme marker and conversion
     failures, and so does a copy converted under its versionless arXiv
-    identifier before its row learned the version. The README index and the
+    identifier before its row learned the version, unless that identifier is
+    itself a remaining row. The README index and the
     title index are regenerated as the nightly run does.
 
     Args:
@@ -388,14 +389,27 @@ def remove_papers(root: Path, identifiers: Sequence[str]) -> list[Path]:
         for paper in removed
         if paper.identifier.startswith("arxiv:")
     ]
+    # A copy's identifier can still be a row of its own; its files stay.
+    kept = {paper.identifier for paper in remaining}
+    protected = {
+        path
+        for paper in remaining
+        for path in (
+            expected_markdown(root, paper),
+            expected_markdown(root, paper).with_suffix(".fixme.txt"),
+            expected_figures(root, paper),
+        )
+    }
     for paper in [*removed, *copies]:
         markdown = expected_markdown(root, paper)
-        markdown.unlink(missing_ok=True)
-        markdown.with_suffix(".fixme.txt").unlink(missing_ok=True)
-        if expected_figures(root, paper).exists():
-            shutil.rmtree(expected_figures(root, paper))
+        for path in (markdown, markdown.with_suffix(".fixme.txt")):
+            if path not in protected:
+                path.unlink(missing_ok=True)
+        figures = expected_figures(root, paper)
+        if figures not in protected and figures.exists():
+            shutil.rmtree(figures)
 
-    deleted = {paper.identifier for paper in [*removed, *copies]}
+    deleted = {paper.identifier for paper in [*removed, *copies]} - kept
     failures = {
         identifier: attempts
         for identifier, attempts in state.failures.items()
