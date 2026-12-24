@@ -146,8 +146,8 @@ def test_template_renders_python_package(tmp_path: Path) -> None:
                 "enabled": True,
                 "secret_env": None,
                 "lookback_days": 7,
-                "page_size": 100,
-                "max_pages": 5,
+                "page_size": 50,
+                "max_pages": 10,
                 "max_results": 500,
                 "filters": {},
             }

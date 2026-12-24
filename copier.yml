@@ -3,6 +3,7 @@ _answers_file: .copier-answers.yml
 _skip_if_exists:
   - papers
   - papers.csv
+  - papers.yml
   - .papers-state.yml
   - .cache
   - .pytest_cache
