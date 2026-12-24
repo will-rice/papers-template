@@ -51,6 +51,10 @@ def _create_template_repository(source: Path) -> str:
             "updated repository plugin accepted paper",
         )
     )
+    config = source / "template/papers.yml.jinja"
+    config.write_text(
+        config.read_text().replace("lookback_days: 7", "lookback_days: 9")
+    )
     template_owned_collisions = (
         "papers/manual.md",
         "papers.csv",
@@ -108,6 +112,7 @@ def test_copier_update_preserves_repository_owned_data(tmp_path: Path) -> None:
     protected = {
         "papers/manual.md": b"\x00manual corpus\r\n",
         "papers.csv": b"\xffrepository inventory\r\n",
+        "papers.yml": b"adapters:\n  - name: arxiv\n    lookback_days: 30\n",
         ".papers-state.yml": b"cursors:\n  arxiv: next\nfailures: {}\n",
         ".cache/downloads/response.bin": b"\x00\xffdownload cache",
         ".cache/parsers/document.bin": b"\x01parser cache\r\n",
