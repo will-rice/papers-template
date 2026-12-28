@@ -720,7 +720,7 @@ def test_plugin_reference_must_use_module_function_format(
     topic_config: TopicConfig,
 ) -> None:
     with pytest.raises(
-        ConfigError, match="topic.plugin must use module:function format"
+        ConfigError, match=r"topic\.plugin must use module:function format"
     ):
         build_topic_gate(topic_config.model_copy(update={"plugin": "invalid-plugin"}))
 

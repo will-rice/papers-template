@@ -135,9 +135,7 @@ def test_shard_paths_partitions_sorted_corpus_exactly_once(tmp_path: Path) -> No
     ]
 
     shards = [
-        shard_paths(
-            list(reversed(corpus)) + [corpus[1], corpus[3], corpus[1]], index, 3
-        )
+        shard_paths([*reversed(corpus), corpus[1], corpus[3], corpus[1]], index, 3)
         for index in range(3)
     ]
     ordered = tuple(sorted(corpus))

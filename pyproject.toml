@@ -28,6 +28,18 @@ target-version = "py312"
 # papers_pipeline is first-party.
 src = ["scripts", "template", "template/src"]
 
+[tool.ruff.lint]
+extend-select = ["ASYNC", "B", "BLE", "DTZ", "LOG", "PGH", "PLE", "PLW", "RUF"]
+ignore = [
+  # Callers pass each command and download its own limit as `timeout`.
+  "ASYNC109",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests poll for files and processes that a child process changes, which no
+# asyncio.Event can signal, and their small blocking file calls are harmless.
+"template/tests/**" = ["ASYNC110", "ASYNC240"]
+
 [tool.ty.environment]
 # The migration script imports the rendered package; the smoke test
 # type-checks the rendered repository itself.

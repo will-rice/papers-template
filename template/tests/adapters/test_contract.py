@@ -94,10 +94,10 @@ def test_fetch_window_is_immutable() -> None:
 def test_fetch_window_rejects_naive_datetimes() -> None:
     with pytest.raises(
         ValidationError,
-        match="FetchWindow.start and FetchWindow.end must be timezone-aware",
+        match=r"FetchWindow\.start and FetchWindow\.end must be timezone-aware",
     ):
         FetchWindow(
-            start=datetime(2024, 1, 1),
+            start=datetime(2024, 1, 1, tzinfo=UTC).replace(tzinfo=None),
             end=datetime(2024, 1, 8, tzinfo=UTC),
         )
 
@@ -105,7 +105,7 @@ def test_fetch_window_rejects_naive_datetimes() -> None:
 def test_fetch_window_rejects_reversed_interval() -> None:
     with pytest.raises(
         ValidationError,
-        match="FetchWindow.start must be before or equal to FetchWindow.end",
+        match=r"FetchWindow\.start must be before or equal to FetchWindow\.end",
     ):
         FetchWindow(
             start=datetime(2024, 1, 8, tzinfo=UTC),

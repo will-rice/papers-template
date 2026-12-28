@@ -27,7 +27,7 @@ async def test_fixture_transport_returns_recorded_response_and_rejects_unknown_u
 
         with pytest.raises(
             AssertionError,
-            match="unexpected recorded fixture URL: GET https://example.test/other",
+            match=r"unexpected recorded fixture URL: GET https://example\.test/other",
         ):
             await client.get("https://example.test/other")
 

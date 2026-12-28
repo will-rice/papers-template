@@ -430,7 +430,7 @@ async def test_command_runner_reports_unknown_exit_as_crash_with_bounded_output(
 ):
     script = "import sys; print('#' * 5000 + 'end', file=sys.stderr); sys.exit(1)"
 
-    with pytest.raises(ConverterCrashError, match="end$") as exc_info:
+    with pytest.raises(ConverterCrashError, match=r"end$") as exc_info:
         await CommandRunner().run([sys.executable, "-c", script], timeout=5)
     assert str(exc_info.value).count("#") == 1997
 

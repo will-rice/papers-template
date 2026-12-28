@@ -60,6 +60,19 @@ target-version = "py312"
 
 # docling needs torch; the nightly runner has no GPU, and the default wheels
 # bring gigabytes of CUDA libraries.
+
+[tool.ruff.lint]
+extend-select = ["ASYNC", "B", "BLE", "DTZ", "LOG", "PGH", "PLE", "PLW", "RUF"]
+ignore = [
+  # Callers pass each command and download its own limit as `timeout`.
+  "ASYNC109",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests poll for files and processes that a child process changes, which no
+# asyncio.Event can signal, and their small blocking file calls are harmless.
+"tests/**" = ["ASYNC110", "ASYNC240"]
+
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }

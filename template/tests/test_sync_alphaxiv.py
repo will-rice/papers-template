@@ -213,7 +213,7 @@ async def test_sync_collection_reports_tool_errors(tmp_path: Path) -> None:
     server, _ = fake_alphaxiv([COLLECTION], save_error="write failed")
 
     async with Client(server) as client:
-        with pytest.raises(ValueError, match="save_papers_to_folder failed: .*write"):
+        with pytest.raises(ValueError, match=r"save_papers_to_folder failed: .*write"):
             await sync_collection(inventory, COLLECTION, client, NOT_BLOCKED)
 
 

@@ -553,7 +553,10 @@ async def convert_batch(
             localize_inline_figures(
                 staged_output, staged_output.with_suffix(".figures")
             )
-            if not has_real_body(staged_output.read_text(encoding="utf-8")):
+            markdown = await asyncio.to_thread(
+                staged_output.read_text, encoding="utf-8"
+            )
+            if not has_real_body(markdown):
                 continue
             return True
         return False
