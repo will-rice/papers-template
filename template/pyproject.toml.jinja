@@ -10,6 +10,13 @@ dependencies = [
   "psutil>=7.2,<8",
   "pydantic>=2.11,<3",
   "PyYAML>=6.0,<7",
+{%- if extra_dependencies %}
+
+  # This repository's own, from extra_dependencies in .copier-answers.yml.
+{%- for dependency in extra_dependencies %}
+  "{{ dependency }}",
+{%- endfor %}
+{%- endif %}
 ]
 
 [project.optional-dependencies]

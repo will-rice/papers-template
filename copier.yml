@@ -24,6 +24,10 @@ alphaxiv_folder_id:
   default: ""
   help: ID of a shared alphaXiv folder to link from the README (empty for none)
   validator: "{% if alphaxiv_folder_id and not (alphaxiv_folder_id | regex_search('^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) %}Use the folder ID from its alphaXiv share link{% endif %}"
+extra_dependencies:
+  type: yaml
+  default: []
+  help: Packages this repository needs besides the pipeline's, as a YAML list
 template_version:
   type: str
   default: "0.1.0"
