@@ -232,7 +232,8 @@ def test_template_update_merges_template_edits_beside_generated_files(
     template_pyproject = source / "template" / "pyproject.toml.jinja"
     template_pyproject.write_text(
         template_pyproject.read_text(encoding="utf-8").replace(
-            '  "pydantic>=2.14,<3",\n', '  "pydantic>=2.14,<3",\n  "idna>=3,<4",\n'
+            '  "pydantic>=2.14,<3",\n',
+            '  "pydantic>=2.14,<3",\n  "typing-extensions>=4,<5",\n',
         ),
         encoding="utf-8",
     )
@@ -240,16 +241,14 @@ def test_template_update_merges_template_edits_beside_generated_files(
     template_lock.write_text(
         template_lock.read_text(encoding="utf-8")
         .replace(
-            'source = { editable = "." }\ndependencies = [\n'
-            '    { name = "httpx" },\n    { name = "httpx2" },\n',
-            'source = { editable = "." }\ndependencies = [\n'
-            '    { name = "httpx" },\n    { name = "httpx2" },\n'
-            '    { name = "idna" },\n',
+            '    { name = "pyyaml" },\n]\n\n[package.optional-dependencies]\n',
+            '    { name = "pyyaml" },\n    { name = "typing-extensions" },\n]\n\n'
+            "[package.optional-dependencies]\n",
         )
         .replace(
-            '    { name = "httpx2", specifier = ">=2.18,<3" },\n',
-            '    { name = "httpx2", specifier = ">=2.18,<3" },\n'
-            '    { name = "idna", specifier = ">=3,<4" },\n',
+            '    { name = "pyyaml", specifier = ">=6.0,<7" },\n',
+            '    { name = "pyyaml", specifier = ">=6.0,<7" },\n'
+            '    { name = "typing-extensions", specifier = ">=4,<5" },\n',
         ),
         encoding="utf-8",
     )
@@ -317,10 +316,10 @@ def test_template_update_merges_template_edits_beside_generated_files(
         + "<!-- papers-index:end -->"
     ) in readme.read_text(encoding="utf-8")
     pyproject = (destination / "pyproject.toml").read_text(encoding="utf-8")
-    assert '"idna>=3,<4"' in pyproject
+    assert '"typing-extensions>=4,<5"' in pyproject
     assert '"six>=1.16,<2"' in pyproject
     lock = (destination / "uv.lock").read_text(encoding="utf-8")
-    assert '{ name = "idna", specifier = ">=3,<4" }' in lock
+    assert '{ name = "typing-extensions", specifier = ">=4,<5" }' in lock
     assert '{ name = "six", specifier = ">=1.16,<2" }' in lock
 
 
