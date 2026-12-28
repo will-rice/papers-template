@@ -12,10 +12,21 @@ def _pre_commit_config(path: Path) -> dict[str, Any]:
     return loaded
 
 
-def test_pre_commit_configs_use_only_locked_local_tools() -> None:
+def test_pre_commit_configs_use_locked_tools_and_pinned_formatters() -> None:
     for relative in (".pre-commit-config.yaml", "template/.pre-commit-config.yaml"):
         config = _pre_commit_config(ROOT / relative)
-        assert config["repos"] == [
+        biome, tombi, *local = config["repos"]
+        assert (biome["repo"], biome["rev"]) == (
+            "https://github.com/biomejs/pre-commit",
+            "v2.6.12",
+        )
+        assert [hook["id"] for hook in biome["hooks"]] == ["biome-format"]
+        assert (tombi["repo"], tombi["rev"]) == (
+            "https://github.com/tombi-toml/tombi-pre-commit",
+            "v1.12.10",
+        )
+        assert tombi["hooks"] == [{"id": "tombi-format", "exclude": r"^uv\.lock$"}]
+        assert local == [
             {
                 "repo": "local",
                 "hooks": [
@@ -56,6 +67,7 @@ def test_smoke_provisions_locked_dependencies_before_offline_validation() -> Non
     assert "uv sync --locked" in smoke
     assert "UV_OFFLINE=1 uv sync" not in smoke
     assert '["uv", "sync", "--locked", "--extra", "dev"]' in smoke_test
+    assert '["uv", "run", "pre-commit", "install-hooks"]' in smoke_test
     assert 'offline_environment["UV_OFFLINE"] = "1"' in smoke_test
     assert update.index("uv sync --locked --extra dev") < update.index(
         "export UV_OFFLINE=1"

@@ -1,4 +1,17 @@
 repos:
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v2.6.12
+    hooks:
+      - id: biome-format
+        # Adapter fixtures stay as recorded, and a test compares the schema with
+        # the generator's exact output.
+        exclude: ^template/(tests/fixtures/|papers\.schema\.json$)
+  - repo: https://github.com/tombi-toml/tombi-pre-commit
+    rev: v1.12.10
+    hooks:
+      - id: tombi-format
+        # uv generates this file in its own layout.
+        exclude: ^uv\.lock$
   - repo: local
     hooks:
       - id: ruff-check

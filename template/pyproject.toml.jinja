@@ -3,25 +3,19 @@ name = "{{ project_slug }}"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+  "Pillow>=13,<14",
+  "PyYAML>=6.0,<7",
   "httpx>=0.29,<0.30",
   "httpx2>=2.18,<3",
   "mcp>=2.4,<3",
-  "Pillow>=13,<14",
   "psutil>=7.2,<8",
   "pydantic>=2.14,<3",
-  "PyYAML>=6.0,<7",
 ]
 
+[project.scripts]
+papers-pipeline = "papers_pipeline.cli:app"
+
 [project.optional-dependencies]
-dev = [
-  "pre-commit>=4.7,<5",
-  "pypandoc-binary==1.17",
-  "pytest>=9.2,<10",
-  "pytest-asyncio>=1.5,<2",
-  "ruff>=0.17,<0.18",
-  "ty>=1.5,<2",
-  "types-PyYAML>=6.0.12,<7",
-]
 # What the nightly converts papers with. Locked like everything else, so a new
 # upstream release cannot change what a run installs.
 convert = [
@@ -32,20 +26,25 @@ convert = [
   "torch>=2.15,<2.16",
   "torchvision>=0.29.2",
 ]
+dev = [
+  "pre-commit>=4.7,<5",
+  "pypandoc-binary==1.17",
+  "pytest>=9.2,<10",
+  "pytest-asyncio>=1.5,<2",
+  "ruff>=0.17,<0.18",
+  "ty>=1.5,<2",
+  "types-PyYAML>=6.0.12,<7",
+]
 
-# docling needs torch; the nightly runner has no GPU, and the default wheels
-# bring gigabytes of CUDA libraries.
-[tool.uv.sources]
-torch = { index = "pytorch-cpu" }
-torchvision = { index = "pytorch-cpu" }
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-[[tool.uv.index]]
-name = "pytorch-cpu"
-url = "https://download.pytorch.org/whl/cpu"
-explicit = true
-
-[project.scripts]
-papers-pipeline = "papers_pipeline.cli:app"
+[tool.hatch.build.targets.wheel]
+packages = ["src/papers_pipeline"]
+# Editable installs also expose the repository root so the topic plugin
+# (topic_plugin:accept_topic) imports when papers-pipeline runs.
+dev-mode-dirs = ["src", "."]
 
 [tool.pytest.ini_options]
 # conversion tests run the real converters and need the convert extra; CI's
@@ -59,12 +58,13 @@ asyncio_mode = "auto"
 line-length = 88
 target-version = "py312"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/papers_pipeline"]
-# Editable installs also expose the repository root so the topic plugin
-# (topic_plugin:accept_topic) imports when papers-pipeline runs.
-dev-mode-dirs = ["src", "."]
+# docling needs torch; the nightly runner has no GPU, and the default wheels
+# bring gigabytes of CUDA libraries.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

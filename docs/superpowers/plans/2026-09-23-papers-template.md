@@ -132,6 +132,7 @@ must remain independently testable.
 ### Task 1: Copier Skeleton and Rendered Package
 
 **Files:**
+
 - Create: `copier.yml`
 - Create: `pyproject.toml`
 - Create: `.pre-commit-config.yaml`
@@ -141,6 +142,7 @@ must remain independently testable.
 - Test: `tests/test_copier_smoke.py`
 
 **Interfaces:**
+
 - Consumes: no application interfaces
 - Produces: Copier answers `project_name: str`, `project_slug: str`, `topic_description: str`, `template_version: str`; console command `papers-pipeline = papers_pipeline.cli:app`
 
@@ -322,6 +324,7 @@ git commit -m "feat: scaffold Copier papers template"
 ### Task 2: Configuration Schema and Preflight Validation
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/errors.py`
 - Create: `template/src/papers_pipeline/config.py`
 - Create: `template/src/papers_pipeline/cli.py`
@@ -330,6 +333,7 @@ git commit -m "feat: scaffold Copier papers template"
 - Test: `template/tests/test_config.py`
 
 **Interfaces:**
+
 - Consumes: Copier answers from Task 1
 - Produces: `load_config(path: Path, environ: Mapping[str, str]) -> PipelineConfig`; `ConfigError`; CLI `validate --config PATH`
 
@@ -585,6 +589,7 @@ git commit -m "feat: validate papers pipeline configuration"
 ### Task 3: Canonical Models, Inventory, and Operational State
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/models.py`
 - Create: `template/src/papers_pipeline/state.py`
 - Create: `template/src/papers_pipeline/inventory.py`
@@ -593,6 +598,7 @@ git commit -m "feat: validate papers pipeline configuration"
 - Test: `template/tests/test_state_inventory.py`
 
 **Interfaces:**
+
 - Consumes: `PipelineError`
 - Produces: `SourceRecord`, `Paper`, `FailureAttempt`, `PipelineState`; `load_state(Path) -> PipelineState`; `save_state(Path, PipelineState) -> None`; `read_inventory(Path) -> list[Paper]`; `write_inventory(Path, Sequence[Paper]) -> None`
 
@@ -791,12 +797,14 @@ git commit -m "feat: add paper inventory and operational state"
 ### Task 4: Normalization, Deduplication, and Topic Gates
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/normalize.py`
 - Create: `template/src/papers_pipeline/topics.py`
 - Create: `template/topic_plugin.py.jinja`
 - Test: `template/tests/test_normalize_topics.py`
 
 **Interfaces:**
+
 - Consumes: `SourceRecord`, `Paper`, `TopicConfig`
 - Produces: `normalize(record: SourceRecord) -> Paper`; `deduplicate(papers: Iterable[Paper]) -> list[Paper]`; `TopicDecision(accepted: bool, reason: str)`; `build_topic_gate(config: TopicConfig) -> Callable[[Paper], TopicDecision]`
 
@@ -973,10 +981,12 @@ git commit -m "feat: normalize dedupe and filter papers"
 ### Task 5: Deadline-Aware HTTP and Retry Policy
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/http.py`
 - Test: `template/tests/test_http.py`
 
 **Interfaces:**
+
 - Consumes: `FetchConfig`, `InfrastructureError`
 - Produces: `Deadline.start(seconds: float, clock: Callable[[], float]) -> Deadline`; `Deadline.remaining() -> float`; `RequestClient.get_text(url: str, params: Mapping[str, str], headers: Mapping[str, str]) -> str`
 
@@ -1103,12 +1113,14 @@ git commit -m "feat: bound fetch retries and deadlines"
 ### Task 6: Adapter Contract and Recorded Fixture Harness
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/adapters/base.py`
 - Create: `template/src/papers_pipeline/adapters/__init__.py`
 - Create: `template/tests/adapters/contract.py`
 - Create: `template/tests/conftest.py`
 
 **Interfaces:**
+
 - Consumes: `SourceRecord`, `RequestClient`
 - Produces: `FetchWindow(start: datetime, end: datetime)`; `FetchPage(records: tuple[SourceRecord, ...], next_cursor: str | None, capped: bool, permanent_errors: tuple[str, ...])`; `Adapter.fetch(window: FetchWindow, cursor: str | None, client: RequestClient, config: AdapterConfig) -> FetchPage`
 
@@ -1238,6 +1250,7 @@ git commit -m "test: define source adapter contract"
 ### Task 7: arXiv and Hugging Face Papers Adapters
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/adapters/arxiv.py`
 - Create: `template/src/papers_pipeline/adapters/huggingface.py`
 - Create: `template/tests/fixtures/adapters/arxiv/page.xml`
@@ -1246,6 +1259,7 @@ git commit -m "test: define source adapter contract"
 - Test: `template/tests/adapters/test_huggingface.py`
 
 **Interfaces:**
+
 - Consumes: `Adapter`, `FetchWindow`, `FetchPage`, `RequestClient`
 - Produces: `ArxivAdapter`, `HuggingFaceAdapter`, both satisfying `Adapter`
 
@@ -1307,7 +1321,7 @@ Use these exact first-page fixture shapes:
       "id": "2401.00001",
       "title": "Fixture Speech Paper",
       "summary": "Recorded offline abstract.",
-      "authors": [{"name": "A. Author"}],
+      "authors": [{ "name": "A. Author" }],
       "publishedAt": "2024-01-02T00:00:00Z"
     }
   },
@@ -1316,7 +1330,7 @@ Use these exact first-page fixture shapes:
       "id": "2312.00001",
       "title": "Out of Window",
       "summary": "Excluded by date.",
-      "authors": [{"name": "B. Author"}],
+      "authors": [{ "name": "B. Author" }],
       "publishedAt": "2023-12-01T00:00:00Z"
     }
   }
@@ -1345,7 +1359,7 @@ Use these exact first-page fixture shapes:
       "id": "2401.00002",
       "title": "Second Fixture Speech Paper",
       "summary": "Recorded continuation page.",
-      "authors": [{"name": "C. Author"}],
+      "authors": [{ "name": "C. Author" }],
       "publishedAt": "2024-01-03T00:00:00Z"
     }
   }
@@ -1478,6 +1492,7 @@ git commit -m "feat: add arXiv and Hugging Face adapters"
 ### Task 8: Semantic Scholar and DBLP Adapters
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/adapters/semantic_scholar.py`
 - Create: `template/src/papers_pipeline/adapters/dblp.py`
 - Create: `template/tests/fixtures/adapters/semantic_scholar/page.json`
@@ -1486,6 +1501,7 @@ git commit -m "feat: add arXiv and Hugging Face adapters"
 - Test: `template/tests/adapters/test_dblp.py`
 
 **Interfaces:**
+
 - Consumes: exact Task 6 `Adapter` protocol
 - Produces: `SemanticScholarAdapter`, `DblpAdapter`
 
@@ -1520,11 +1536,11 @@ async def test_dblp_uses_stable_hit_offset(client, config) -> None:
       "paperId": "abc123",
       "title": "Fixture Speech Paper",
       "abstract": "Recorded Semantic Scholar response.",
-      "authors": [{"name": "A. Author"}],
+      "authors": [{ "name": "A. Author" }],
       "publicationDate": "2024-01-02",
       "url": "https://www.semanticscholar.org/paper/abc123",
-      "externalIds": {"ArXiv": "2401.00001", "DOI": "10.1000/fixture"},
-      "openAccessPdf": {"url": "https://example.test/fixture.pdf"}
+      "externalIds": { "ArXiv": "2401.00001", "DOI": "10.1000/fixture" },
+      "openAccessPdf": { "url": "https://example.test/fixture.pdf" }
     }
   ]
 }
@@ -1540,7 +1556,7 @@ async def test_dblp_uses_stable_hit_offset(client, config) -> None:
           "info": {
             "key": "conf/test/Fixture24",
             "title": "Fixture Speech Paper",
-            "authors": {"author": [{"text": "A. Author"}]},
+            "authors": { "author": [{ "text": "A. Author" }] },
             "year": "2024",
             "doi": "10.1000/fixture",
             "ee": "https://example.test/fixture.html",
@@ -1715,6 +1731,7 @@ git commit -m "feat: add Semantic Scholar and DBLP adapters"
 ### Task 9: bioRxiv/Crossref and Papers With Code Adapters
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/adapters/biorxiv_crossref.py`
 - Create: `template/src/papers_pipeline/adapters/papers_with_code.py`
 - Create: `template/tests/fixtures/adapters/biorxiv_crossref/biorxiv.json`
@@ -1724,6 +1741,7 @@ git commit -m "feat: add Semantic Scholar and DBLP adapters"
 - Test: `template/tests/adapters/test_papers_with_code.py`
 
 **Interfaces:**
+
 - Consumes: exact Task 6 `Adapter` protocol
 - Produces: `BiorxivCrossrefAdapter`, `PapersWithCodeAdapter`
 
@@ -2033,10 +2051,12 @@ git commit -m "feat: complete paper source adapters"
 ### Task 10: Multi-Adapter Fetch Orchestration and Cursor Persistence
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/fetch.py`
 - Test: `template/tests/test_fetch.py`
 
 **Interfaces:**
+
 - Consumes: `PipelineConfig`, `PipelineState`, `Adapter`, `Deadline`, `SourceRecord`
 - Produces: `FetchStats`; `FetchResult(records: tuple[SourceRecord, ...], state: PipelineState, stats: tuple[FetchStats, ...], events: tuple[str, ...])`; `fetch_all(config, state, adapters, client_factory, now) -> FetchResult`
 
@@ -2177,10 +2197,12 @@ git commit -m "feat: orchestrate incremental source fetching"
 ### Task 11: Backlog Inference and Deterministic Bounded Batching
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/batching.py`
 - Test: `template/tests/test_batching.py`
 
 **Interfaces:**
+
 - Consumes: `Paper`, `ConversionConfig`
 - Produces: `expected_markdown(root: Path, paper: Paper) -> Path`; `infer_backlog(papers, root) -> Backlog`; `select_batch(pending, config) -> Batch`
 
@@ -2287,6 +2309,7 @@ git commit -m "feat: derive and bound conversion backlog"
 ### Task 12: Conversion Resource Classes and Failure Promotion
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/convert.py`
 - Create: `template/tests/fixtures/conversion/sample.html`
 - Create: `template/tests/fixtures/conversion/sample.tex`
@@ -2294,6 +2317,7 @@ git commit -m "feat: derive and bound conversion backlog"
 - Test: `template/tests/test_convert.py`
 
 **Interfaces:**
+
 - Consumes: `Batch`, `PipelineState`, `ConcurrencyConfig`, `PaperError`, `InfrastructureError`
 - Produces: `CommandRunner.run(argv: Sequence[str], timeout: float) -> CompletedProcess[str]`; `convert_batch(batch, root, state, concurrency, runner, now) -> ConversionResult`
 
@@ -2515,11 +2539,13 @@ git commit -m "feat: bound and isolate paper conversion"
 ### Task 13: Changed-File Formatting, Indexing, and Manual Sharding
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/formatting.py`
 - Create: `template/src/papers_pipeline/indexing.py`
 - Test: `template/tests/test_formatting.py`
 
 **Interfaces:**
+
 - Consumes: successful `PaperConversion` outputs
 - Produces: `format_changed(paths: Sequence[Path], runner: CommandRunner) -> None`; `shard_paths(paths: Sequence[Path], shard_index: int, shard_count: int) -> tuple[Path, ...]`; `write_index(root: Path, papers: Sequence[Paper]) -> Path`
 
@@ -2603,6 +2629,7 @@ git commit -m "feat: format changed files in bounded shards"
 ### Task 14: Job Summaries, Git Commits, and End-to-End Pipeline
 
 **Files:**
+
 - Create: `template/src/papers_pipeline/summary.py`
 - Create: `template/src/papers_pipeline/git.py`
 - Create: `template/src/papers_pipeline/pipeline.py`
@@ -2611,6 +2638,7 @@ git commit -m "feat: format changed files in bounded shards"
 - Test: `template/tests/test_pipeline.py`
 
 **Interfaces:**
+
 - Consumes: all Task 2-13 interfaces
 - Produces: `RunSummary.to_markdown() -> str`; `GitRepository.commit(paths: Sequence[Path], message: str) -> str | None`; `run_nightly(paths: PipelinePaths, dependencies: Dependencies) -> RunSummary`; CLI commands `nightly`, `format-corpus`
 
@@ -2965,6 +2993,7 @@ git commit -m "feat: orchestrate transactional nightly pipeline"
 ### Task 15: CI, Nightly, and Manual Maintenance Workflows
 
 **Files:**
+
 - Create: `template/.github/workflows/ci.yml`
 - Create: `template/.github/workflows/nightly.yml`
 - Create: `template/.github/workflows/format-corpus.yml`
@@ -2972,6 +3001,7 @@ git commit -m "feat: orchestrate transactional nightly pipeline"
 - Test: `template/tests/test_workflows.py`
 
 **Interfaces:**
+
 - Consumes: CLI commands from Task 14
 - Produces: pull-request CI; scheduled/manual nightly mutation workflow; manual sharded formatting workflow
 
@@ -3163,11 +3193,13 @@ git commit -m "ci: add bounded papers workflows"
 ### Task 16: Validated Copier Update Pull Requests
 
 **Files:**
+
 - Create: `template/.github/workflows/template-update.yml`
 - Create: `template/.github/scripts/template-update.sh`
 - Modify: `template/tests/test_workflows.py`
 
 **Interfaces:**
+
 - Consumes: `.copier-answers.yml`, rendered pre-commit and offline tests
 - Produces: scheduled/manual PR-only Copier update automation
 
@@ -3267,10 +3299,12 @@ git commit -m "ci: automate validated Copier update PRs"
 ### Task 17: Template Ownership Exclusions and Update Regression
 
 **Files:**
+
 - Create: `tests/test_template_exclusions.py`
 - Modify: `copier.yml`
 
 **Interfaces:**
+
 - Consumes: Copier source and answers
 - Produces: regression proof that update preserves `papers/`, `papers.csv`, `.papers-state.yml`, and caches
 
@@ -3354,12 +3388,14 @@ git commit -m "test: preserve repository-owned paper data"
 ### Task 18: Documentation, Generated Smoke Test, and Final Validation
 
 **Files:**
+
 - Create: `README.md`
 - Create: `template/README.md.jinja`
 - Create: `scripts/smoke-test.sh`
 - Modify: `tests/test_copier_smoke.py`
 
 **Interfaces:**
+
 - Consumes: complete Copier template
 - Produces: documented generation, configuration, local operation, failure recovery, template updates, and follow-on migration gate; full generated-repository validation
 

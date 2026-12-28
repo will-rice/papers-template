@@ -125,6 +125,7 @@ jobs:
             .pre-commit-config.yaml
             .copier-answers.yml
             README.md
+            biome.json
             papers.schema.json
             papers.yml
             pyproject.toml

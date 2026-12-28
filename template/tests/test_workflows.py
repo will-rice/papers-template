@@ -617,6 +617,7 @@ def test_template_update_validates_release_and_handles_noop_and_conflicts() -> N
     assert (
         text.index("uv lock")
         < text.index("uv sync --locked --extra dev")
+        < text.index("pre-commit install-hooks")
         < text.index("export UV_OFFLINE=1")
         < text.index("pre-commit run --all-files")
     )

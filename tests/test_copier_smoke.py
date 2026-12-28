@@ -359,6 +359,12 @@ def test_generated_repository_passes_offline_suite(tmp_path: Path) -> None:
         env=provisioning_environment,
         check=True,
     )
+    subprocess.run(
+        ["uv", "run", "pre-commit", "install-hooks"],
+        cwd=destination,
+        env=provisioning_environment | {"PRE_COMMIT_HOME": str(pre_commit_home)},
+        check=True,
+    )
     offline_environment = {
         key: value
         for key, value in os.environ.items()
