@@ -1,14 +1,14 @@
-from pathlib import Path
 import os
 import shutil
 import stat
 import subprocess
 import sys
 import warnings
+from pathlib import Path
 
+import yaml
 from copier import run_copy
 from copier.errors import DirtyLocalWarning
-import yaml
 
 
 def _git(repository: Path, *args: str) -> str:
@@ -232,7 +232,7 @@ def test_template_update_merges_template_edits_beside_generated_files(
     template_pyproject = source / "template" / "pyproject.toml.jinja"
     template_pyproject.write_text(
         template_pyproject.read_text(encoding="utf-8").replace(
-            '  "httpx2>=2.5,<3",\n', '  "httpx2>=2.5,<3",\n  "idna>=3,<4",\n'
+            '  "httpx2>=2.18,<3",\n', '  "httpx2>=2.18,<3",\n  "idna>=3,<4",\n'
         ),
         encoding="utf-8",
     )
@@ -247,8 +247,8 @@ def test_template_update_merges_template_edits_beside_generated_files(
             '    { name = "idna" },\n',
         )
         .replace(
-            '    { name = "httpx2", specifier = ">=2.5,<3" },\n',
-            '    { name = "httpx2", specifier = ">=2.5,<3" },\n'
+            '    { name = "httpx2", specifier = ">=2.18,<3" },\n',
+            '    { name = "httpx2", specifier = ">=2.18,<3" },\n'
             '    { name = "idna", specifier = ">=3,<4" },\n',
         ),
         encoding="utf-8",
