@@ -227,12 +227,12 @@ def test_template_update_merges_template_edits_beside_generated_files(
         ),
         encoding="utf-8",
     )
-    # The release also adds a dependency, editing the lock where a repository's
-    # own dependencies change it.
+    # The release also adds a dependency, editing pyproject.toml and the lock
+    # where a repository's own dependencies change them.
     template_pyproject = source / "template" / "pyproject.toml.jinja"
     template_pyproject.write_text(
         template_pyproject.read_text(encoding="utf-8").replace(
-            '  "httpx2>=2.18,<3",\n', '  "httpx2>=2.18,<3",\n  "idna>=3,<4",\n'
+            '  "pydantic>=2.14,<3",\n', '  "pydantic>=2.14,<3",\n  "idna>=3,<4",\n'
         ),
         encoding="utf-8",
     )
@@ -274,6 +274,7 @@ def test_template_update_merges_template_edits_beside_generated_files(
             "project_name": "Sample Papers",
             "project_slug": "sample-papers",
             "topic_description": "sample topic",
+            "extra_dependencies": ["six>=1.16,<2"],
         },
         vcs_ref="v1.0.0",
         defaults=True,
@@ -289,11 +290,7 @@ def test_template_update_merges_template_edits_beside_generated_files(
     readme.write_text(rendered[:start] + generated + rendered[end:], encoding="utf-8")
     # A repository's own dependency rewrites part of uv.lock, as a topic
     # plugin's embedding model does.
-    subprocess.run(
-        ["uv", "add", "--quiet", "--no-sync", "six>=1.16,<2"],
-        cwd=destination,
-        check=True,
-    )
+    subprocess.run(["uv", "lock", "--quiet"], cwd=destination, check=True)
     _git(destination, "init", "--quiet")
     _git(destination, "config", "user.name", "Template Test")
     _git(destination, "config", "user.email", "template@example.test")

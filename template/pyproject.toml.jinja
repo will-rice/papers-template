@@ -10,6 +10,13 @@ dependencies = [
   "mcp>=2.4,<3",
   "psutil>=7.2,<8",
   "pydantic>=2.14,<3",
+{%- if extra_dependencies %}
+
+  # This repository's own, from extra_dependencies in .copier-answers.yml.
+{%- for dependency in extra_dependencies %}
+  "{{ dependency }}",
+{%- endfor %}
+{%- endif %}
 ]
 
 [project.scripts]
@@ -58,9 +65,6 @@ asyncio_mode = "auto"
 line-length = 88
 target-version = "py312"
 
-# docling needs torch; the nightly runner has no GPU, and the default wheels
-# bring gigabytes of CUDA libraries.
-
 [tool.ruff.lint]
 extend-select = ["ASYNC", "B", "BLE", "DTZ", "LOG", "PGH", "PLE", "PLW", "RUF"]
 ignore = [
@@ -73,6 +77,8 @@ ignore = [
 # asyncio.Event can signal, and their small blocking file calls are harmless.
 "tests/**" = ["ASYNC110", "ASYNC240"]
 
+# docling needs torch; the nightly runner has no GPU, and the default wheels
+# bring gigabytes of CUDA libraries.
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
