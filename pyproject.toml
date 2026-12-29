@@ -3,27 +3,42 @@ name = "papers-template"
 version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-  "copier>=9.10,<10",
-  "pre-commit>=4.3,<5",
-  "pytest>=8.4,<9",
-  "ruff>=0.12,<0.13",
-  "ty>=0.0.84,<0.1",
-  "pydantic>=2.11,<3",
   "PyYAML>=6.0,<7",
-  "types-PyYAML>=6.0.12,<7",
-  "httpx>=0.28,<0.29",
-  "pillow>=11.3,<12",
+  "copier>=9.19,<10",
+  "httpx>=0.29,<0.30",
+  "pillow>=13,<14",
+  "pre-commit>=4.7,<5",
   "psutil>=7.2,<8",
+  "pydantic>=2.14,<3",
+  "pytest>=9.2,<10",
+  "ruff>=0.17,<0.18",
+  "ty>=1.5,<2",
+  "types-PyYAML>=6.0.12,<7",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
 # The migration script runs against the generated package.
 pythonpath = ["template/src", "scripts"]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+# Sort the template's imports as the generated repository does, where
+# papers_pipeline is first-party.
+src = ["scripts", "template", "template/src"]
+
+[tool.ruff.lint]
+extend-select = ["ASYNC", "B", "BLE", "DTZ", "LOG", "PGH", "PLE", "PLW", "RUF"]
+ignore = [
+  # Callers pass each command and download its own limit as `timeout`.
+  "ASYNC109",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests poll for files and processes that a child process changes, which no
+# asyncio.Event can signal, and their small blocking file calls are harmless.
+"template/tests/**" = ["ASYNC110", "ASYNC240"]
 
 [tool.ty.environment]
 # The migration script imports the rendered package; the smoke test

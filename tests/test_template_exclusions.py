@@ -1,10 +1,10 @@
-from pathlib import Path
 import shutil
 import subprocess
 import warnings
+from pathlib import Path
 
-from copier import run_copy, run_update
 import yaml
+from copier import run_copy, run_update
 from copier.errors import DirtyLocalWarning
 
 

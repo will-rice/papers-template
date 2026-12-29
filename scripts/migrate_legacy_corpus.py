@@ -167,7 +167,7 @@ def migrate(root: Path, client: httpx.Client) -> None:
 
     backlog = infer_backlog(papers, root)
     pending = collections.Counter(paper.source for paper in backlog.pending)
-    logging.info(
+    logging.getLogger(__name__).info(
         "Migrated %d legacy rows into %d papers: %d generated, %d blocked"
         " without full text, %d pending %s",
         len(rows),
@@ -295,7 +295,7 @@ def resolve_semantic_scholar(
             else:
                 outcomes["no full text"] += 1
                 no_full_text.add(record.input_url)
-    logging.info(
+    logging.getLogger(__name__).info(
         "Resolved %d unconverted Semantic Scholar rows: %s", len(stems), dict(outcomes)
     )
     return resolved, no_full_text
